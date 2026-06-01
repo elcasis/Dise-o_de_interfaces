@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>UI Wireframe Designer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Sora:wght@300;400;600;700&display=swap');
+  :root {
+    --bg: #0f1117; --panel: #181c27; --panel2: #1e2335; --border: #2a3050;
+    --accent: #4f8ef7; --accent2: #e05c5c; --accent3: #50d9a3; --accent4: #f5a623;
+    --text: #dde3f5; --muted: #6b7a9e; --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  header { background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 10px 20px; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+  header h1 { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700;
+    color: var(--accent); letter-spacing: 0.05em; white-space: nowrap; }
+  header h1 span { color: var(--accent3); }
+  .header-sep { flex: 1; }
+  .btn-export { background: var(--accent); color: #fff; border: none; padding: 7px 16px;
+    border-radius: 6px; cursor: pointer; font-family: 'Sora', sans-serif; font-size: 13px;
+    font-weight: 600; transition: background 0.2s; white-space: nowrap; }
+  .btn-export:hover { background: #3a7be0; }
+  .btn-clear { background: transparent; color: var(--accent2); border: 1px solid var(--accent2);
+    padding: 7px 16px; border-radius: 6px; cursor: pointer; font-family: 'Sora', sans-serif;
+    font-size: 13px; font-weight: 600; transition: all 0.2s; white-space: nowrap; }
+  .btn-clear:hover { background: var(--accent2); color: #fff; }
+  .workspace { display: flex; flex: 1; overflow: hidden; }
+  .left-panel { width: 220px; background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto; flex-shrink: 0; }
+  .left-panel::-webkit-scrollbar { width: 4px; }
+  .left-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .panel-section { padding: 10px 10px 8px; border-bottom: 1px solid var(--border); }
+  .panel-section-title { font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 7px; }
+  .shape-grid { display: flex; flex-direction: column; gap: 4px; }
+  .shape-btn { display: flex; align-items: center; gap: 9px; padding: 6px 9px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--panel2); cursor: pointer;
+    transition: all 0.18s; color: var(--text); font-family: 'Sora', sans-serif; font-size: 12px; text-align: left; }
+  .shape-btn:hover { border-color: var(--accent); background: #232844; }
+  .shape-btn.active { border-color: var(--accent); background: #1a2a50; color: var(--accent); }
+  .shape-icon { width: 28px; height: 22px; flex-shrink: 0; }
+  .color-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 6px; }
+  .color-swatch { width: 100%; aspect-ratio: 1; border-radius: 4px; border: 2px solid transparent;
+    cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+  .color-swatch:hover { transform: scale(1.15); }
+  .color-swatch.active { border-color: #fff; transform: scale(1.1); }
+  .custom-color-row { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+  .custom-color-row label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  #customColorInput { width: 36px; height: 28px; border: 1px solid var(--border);
+    border-radius: 5px; background: var(--panel2); cursor: pointer; padding: 2px; }
+  .tool-mode-btn { display: flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 6px 4px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel2);
+    cursor: pointer; font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 600;
+    color: var(--text); transition: all 0.18s; }
+  .tool-mode-btn:hover { border-color: var(--accent); background: #232844; color: var(--accent); }
+  .tool-mode-btn.active { border-color: var(--accent); background: #1a2a50; color: var(--accent); }
+  .btn-delete-mode:hover  { border-color: var(--accent2)!important; background: #2a1010!important; color: var(--accent2)!important; }
+  .btn-delete-mode.active { border-color: var(--accent2)!important; background: #3a1010!important; color: var(--accent2)!important; }
+  .btn-subtract-mode:hover  { border-color: var(--accent4)!important; background: #2a1f00!important; color: var(--accent4)!important; }
+  .btn-subtract-mode.active { border-color: var(--accent4)!important; background: #3a2800!important; color: var(--accent4)!important; }
+  .btn-resize-mode:hover  { border-color: #c084fc!important; background: #1a0a2e!important; color: #c084fc!important; }
+  .btn-resize-mode.active { border-color: #c084fc!important; background: #220d3a!important; color: #c084fc!important; }
+  .btn-rotate-mode:hover  { border-color: #34d399!important; background: #052e1c!important; color: #34d399!important; }
+  .btn-rotate-mode.active { border-color: #34d399!important; background: #073d26!important; color: #34d399!important; }
+  .btn-connect-mode:hover  { border-color: var(--accent3)!important; background: #0a2a1f!important; color: var(--accent3)!important; }
+  .btn-connect-mode.active { border-color: var(--accent3)!important; background: #0d3228!important; color: var(--accent3)!important; }
+  .btn-line-mode:hover  { border-color: #60a5fa!important; background: #0a1a30!important; color: #60a5fa!important; }
+  .btn-line-mode.active { border-color: #60a5fa!important; background: #0d2240!important; color: #60a5fa!important; }
+  .mode-badge { margin: 0 0 7px; padding: 6px 9px; border-radius: 7px; font-size: 11px;
+    font-weight: 600; text-align: center; letter-spacing: 0.04em; }
+  .mode-place    { background: #1a2a50; color: var(--accent);  border: 1px solid var(--accent); }
+  .mode-connect  { background: #0d3228; color: var(--accent3); border: 1px solid var(--accent3); }
+  .mode-line     { background: #0d2240; color: #60a5fa;        border: 1px solid #60a5fa; }
+  .mode-select   { background: #1e2335; color: var(--muted);   border: 1px solid var(--border); }
+  .mode-delete   { background: #3a1010; color: var(--accent2); border: 1px solid var(--accent2); }
+  .mode-subtract { background: #3a2800; color: var(--accent4); border: 1px solid var(--accent4); }
+  .mode-resize   { background: #220d3a; color: #c084fc;        border: 1px solid #c084fc; }
+  .mode-rotate   { background: #073d26; color: #34d399;        border: 1px solid #34d399; }
+  .instructions { padding: 8px 10px; font-size: 10.5px; color: var(--muted); line-height: 1.65; }
+  .instructions b { color: var(--text); }
+  .range-row { display: flex; align-items: center; gap: 8px; }
+  .range-row input[type=range] { flex: 1; }
+  .range-val { font-size: 12px; color: var(--accent); width: 32px; text-align: right; }
+  .canvas-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #12151e; }
+  .canvas-tabs { display: flex; background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 0 12px; flex-shrink: 0; gap: 4px; align-items: flex-end; }
+  .canvas-tab { display: flex; align-items: center; gap: 7px; padding: 9px 16px 8px;
+    font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
+    border-bottom: 2px solid transparent; transition: all 0.18s; white-space: nowrap;
+    user-select: none; border-radius: 6px 6px 0 0; }
+  .canvas-tab:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .canvas-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(79,142,247,0.07); }
+  .device-label { flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    color: var(--muted); margin-left: auto; padding: 9px 12px; letter-spacing: 0.05em; }
+  .canvas-wrapper { flex: 1; overflow: auto; display: flex; align-items: center;
+    justify-content: center; padding: 20px; background: #1a1d2a; }
+  .canvas-wrapper::-webkit-scrollbar { width: 8px; height: 8px; }
+  .canvas-wrapper::-webkit-scrollbar-track { background: #12151e; }
+  .canvas-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  canvas { display: block; box-shadow: 0 8px 48px rgba(0,0,0,0.6); cursor: default;
+    /* scale down via CSS transform so it always fits — JS sets transform-origin and scale */
+    transform-origin: top center; }
+  canvas.mode-place    { cursor: crosshair; }
+  canvas.mode-connect  { cursor: cell; }
+  canvas.mode-delete   { cursor: not-allowed; }
+  canvas.mode-resize   { cursor: default; }
+  canvas.mode-subtract { cursor: crosshair; }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 26px; width: 340px; box-shadow: var(--shadow); }
+  .modal h2 { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700;
+    color: var(--accent); margin-bottom: 16px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 10px; font-weight: 700; color: var(--muted);
+    margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .form-group input, .form-group select { width: 100%; padding: 8px 11px; background: var(--panel2);
+    border: 1px solid var(--border); border-radius: 6px; color: var(--text);
+    font-family: 'Sora', sans-serif; font-size: 13px; outline: none; transition: border-color 0.2s; }
+  .form-group input:focus { border-color: var(--accent); }
+  .form-group input[type=color] { height: 36px; padding: 2px 4px; cursor: pointer; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .btn-primary { flex: 1; padding: 9px; background: var(--accent); color: #fff; border: none;
+    border-radius: 6px; cursor: pointer; font-family: 'Sora', sans-serif; font-size: 13px;
+    font-weight: 600; transition: background 0.2s; }
+  .btn-primary:hover { background: #3a7be0; }
+  .btn-secondary { flex: 1; padding: 9px; background: transparent; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 6px; cursor: pointer;
+    font-family: 'Sora', sans-serif; font-size: 13px; transition: all 0.2s; }
+  .btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UI<span>Studio</span> · Diseñador de Pantallas</h1>
+  <div class="header-sep"></div>
+  <button class="btn-clear" onclick="clearAll()">🗑 Limpiar</button>
+  <button class="btn-export" onclick="exportPNG()">⬇ Exportar PNG</button>
+</header>
+
+<div class="workspace">
+  <div class="left-panel">
+
+    <div class="panel-section">
+      <div class="panel-section-title">Modo actual</div>
+      <div id="modeBadge" class="mode-badge mode-select">☛ Selección / Mover</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+        <button class="tool-mode-btn active" id="btn-mode-select" onclick="setMode('select')" style="grid-column:1/3;">☛ Seleccionar / Mover</button>
+        <button class="tool-mode-btn btn-connect-mode" id="btn-mode-connect" onclick="setMode('connect')">⊕ Fusionar</button>
+        <button class="tool-mode-btn btn-line-mode" id="btn-mode-line" onclick="setMode('line')">╌ Línea</button>
+        <button class="tool-mode-btn btn-delete-mode" id="btn-mode-delete" onclick="setMode('delete')">✕ Borrar</button>
+        <button class="tool-mode-btn btn-resize-mode" id="btn-mode-resize" onclick="setMode('resize')" style="grid-column:1/3;">⤡ Tamaño</button>
+        <button class="tool-mode-btn btn-rotate-mode" id="btn-mode-rotate" onclick="setMode('rotate')" style="grid-column:1/3;">↻ Girar</button>
+        <button class="tool-mode-btn btn-subtract-mode" id="btn-mode-subtract" onclick="setMode('subtract')" style="grid-column:1/3;">⊖ Restar figuras</button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Figuras</div>
+      <div class="shape-grid">
+        <button class="shape-btn" id="btn-rect"     onclick="selectShape('rect')">
+          <svg class="shape-icon" viewBox="0 0 28 22"><rect x="1" y="2" width="26" height="18" rx="2" fill="#4da6ff" stroke="#555" stroke-width="1.5"/></svg>
+          Cuadrado / Rect.
+        </button>
+        <button class="shape-btn" id="btn-circle" onclick="selectShape('circle')">
+          <svg class="shape-icon" viewBox="0 0 28 22"><circle cx="14" cy="11" r="9" fill="#50d9a3" stroke="#555" stroke-width="1.5"/></svg>
+          Círculo
+        </button>
+        <button class="shape-btn" id="btn-oval" onclick="selectShape('oval')">
+          <svg class="shape-icon" viewBox="0 0 28 22"><ellipse cx="14" cy="11" rx="13" ry="7" fill="#f5a623" stroke="#555" stroke-width="1.5"/></svg>
+          Óvalo / Elipse
+        </button>
+        <button class="shape-btn" id="btn-hexagon" onclick="selectShape('hexagon')">
+          <svg class="shape-icon" viewBox="0 0 28 22"><polygon points="14,1 25,6.5 25,15.5 14,21 3,15.5 3,6.5" fill="#e05c5c" stroke="#555" stroke-width="1.5"/></svg>
+          Hexágono
+        </button>
+        <button class="shape-btn" id="btn-triangle" onclick="selectShape('triangle')">
+          <svg class="shape-icon" viewBox="0 0 28 22"><polygon points="14,1 27,21 1,21" fill="#a855f7" stroke="#555" stroke-width="1.5"/></svg>
+          Triángulo
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Color de relleno</div>
+      <div class="color-grid" id="colorGrid"></div>
+      <div class="custom-color-row">
+        <input type="color" id="customColorInput" value="#4f8ef7" oninput="pickCustomColor(this.value)">
+        <label>Personalizado</label>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">Opacidad</div>
+      <div class="range-row">
+        <input type="range" id="opacitySlider" min="10" max="100" value="100"
+               oninput="activeOpacity=this.value/100; document.getElementById('opacityVal').textContent=this.value+'%'">
+        <span class="range-val" id="opacityVal">100%</span>
+      </div>
+    </div>
+
+    <div class="instructions">
+      <b>Colocar:</b> Elige figura → clic en tapiz.<br><br>
+      <b>Fusionar:</b> Modo Fusionar → clic en dos figuras para unirlas en una.<br><br>
+      <b>Línea:</b> Modo Línea → clic en dos figuras para conectarlas con una línea.<br><br>
+      <b>Borrar:</b> Modo Borrar → clic en figura.<br><br>
+      <b>Restar:</b> Modo Restar → dos figuras superpuestas.<br><br>
+      <b>Tamaño:</b> Modo Tamaño → arrastra los puntos.<br><br>
+      <b>Girar:</b> Modo Girar → arrastra para rotar.<br><br>
+      <b>Mover:</b> Arrastra en modo Seleccionar.<br><br>
+      <b>Editar:</b> Doble clic sobre figura.<br><br>
+      <b>Cancelar:</b> <kbd>Esc</kbd>
+    </div>
+  </div>
+
+  <div class="canvas-area">
+    <div class="canvas-tabs">
+      <div class="canvas-tab active" id="tab-desktop" onclick="switchTab('desktop')">🖥️ Pantalla Ordenador</div>
+      <div class="canvas-tab" id="tab-mobile" onclick="switchTab('mobile')">📱 Pantalla Teléfono</div>
+      <span class="device-label" id="deviceLabel">1280 × 720 px</span>
+    </div>
+    <div class="canvas-wrapper">
+      <canvas id="mainCanvas" width="1280" height="720"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- PLACE MODAL -->
+<div class="modal-overlay" id="placeModal">
+  <div class="modal">
+    <h2 id="placeTitle">Nueva figura</h2>
+    <div id="placeForm"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closePlaceModal()">Cancelar</button>
+      <button class="btn-primary" onclick="confirmPlace()">Colocar</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h2>Editar figura</h2>
+    <div id="editForm"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="deleteShape()" style="color:var(--accent2);border-color:var(--accent2);">🗑 Eliminar</button>
+      <button class="btn-primary" onclick="confirmEdit()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONNECT MODAL -->
+<div class="modal-overlay" id="connectModal">
+  <div class="modal">
+    <h2>Configurar unión</h2>
+    <div class="form-group">
+      <label>Estilo de línea</label>
+      <select id="connStyle">
+        <option value="solid">Sólida</option>
+        <option value="dashed">Discontinua</option>
+        <option value="dotted">Punteada</option>
+        <option value="arrow">Con flecha</option>
+        <option value="double">Doble</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Etiqueta (opcional)</label>
+      <input type="text" id="connLabel" placeholder="Ej: navega a...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeConnectModal()">Cancelar</button>
+      <button class="btn-primary" onclick="confirmConnect()">Conectar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PALETTE ───────────────────────────────────────────────────────────────────
+const PALETTE = [
+  '#4da6ff','#50d9a3','#f5a623','#e05c5c','#a855f7','#f472b6',
+  '#ffd166','#06d6a0','#118ab2','#eeeeee','#aabbcc','#334466',
+];
+let activeColor   = '#4da6ff';
+let activeOpacity = 1.0;
+let activeShape   = null;
+
+const cg = document.getElementById('colorGrid');
+PALETTE.forEach(c => {
+  const sw = document.createElement('div');
+  sw.className = 'color-swatch' + (c === activeColor ? ' active' : '');
+  sw.style.background = c;
+  sw.title = c;
+  sw.onclick = () => {
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+    sw.classList.add('active');
+    activeColor = c;
+    document.getElementById('customColorInput').value = c;
+  };
+  cg.appendChild(sw);
+});
+
+function pickCustomColor(val) {
+  activeColor = val;
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+}
+
+// ── CANVAS / TABS ─────────────────────────────────────────────────────────────
+const SIZES = {
+  desktop: { w: 1280, h: 720,  label: '1280 × 720 px  (Ordenador)' },
+  mobile:  { w: 414,  h: 896,  label: '414 × 896 px  (iPhone 11 — 9:19.5)' },
+};
+let currentTab = 'desktop';
+const tabState = {
+  desktop: { elements: [], connections: [] },
+  mobile:  { elements: [], connections: [] },
+};
+
+const canvas = document.getElementById('mainCanvas');
+const ctx    = canvas.getContext('2d');
+
+function els()   { return tabState[currentTab].elements; }
+function conns() { return tabState[currentTab].connections; }
+
+function switchTab(tab) {
+  if (tab === currentTab) return;
+  currentTab = tab;
+  document.getElementById('tab-desktop').classList.toggle('active', tab === 'desktop');
+  document.getElementById('tab-mobile').classList.toggle('active',  tab === 'mobile');
+  document.getElementById('deviceLabel').textContent = SIZES[tab].label;
+  canvas.width  = SIZES[tab].w;
+  canvas.height = SIZES[tab].h;
+  setMode('select');
+  fitCanvas();
+  redraw();
+}
+
+function fitCanvas() {
+  const wrapper = document.querySelector('.canvas-wrapper');
+  const padW = 40, padH = 40;
+  const availW = wrapper.clientWidth  - padW;
+  const availH = wrapper.clientHeight - padH;
+  const scaleW = availW / canvas.width;
+  const scaleH = availH / canvas.height;
+  const scale  = Math.min(1, scaleW, scaleH);   // never upscale
+  canvas.style.transform = `scale(${scale})`;
+  canvas.style.transformOrigin = 'top center';
+  // Give the wrapper enough room for the scaled canvas so it centres nicely
+  canvas.style.marginBottom = `${canvas.height * scale - canvas.height}px`;
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let mode         = 'select';
+let connectFrom  = null;
+let subtractFrom = null;
+let pendingX = 0, pendingY = 0;
+let dragging = null, dragOffX = 0, dragOffY = 0;
+let editingId = null;
+let pendingConnFrom = null, pendingConnTo = null;
+let idCounter = 1;
+// resize state
+let resizingId = null, resizingHandle = null, resizeStartX = 0, resizeStartY = 0;
+let resizeOrigX = 0, resizeOrigY = 0, resizeOrigW = 0, resizeOrigH = 0;
+// rotate state
+let rotatingId = null, rotateStartAngle = 0, rotateOrigAngle = 0, rotateCX = 0, rotateCY = 0;
+
+const SHAPE_NAMES    = { rect:'Cuadrado/Rect.', circle:'Círculo', oval:'Óvalo', hexagon:'Hexágono', triangle:'Triángulo' };
+const SHAPE_DEFAULTS = { rect:{w:140,h:80}, circle:{w:90,h:90}, oval:{w:160,h:80}, hexagon:{w:100,h:100}, triangle:{w:110,h:100} };
+
+// ── MODE / SHAPE SELECT ───────────────────────────────────────────────────────
+function selectShape(type) {
+  activeShape = type;
+  setMode('place');
+  ['rect','circle','oval','hexagon','triangle'].forEach(s =>
+    document.getElementById('btn-'+s).classList.toggle('active', s === type));
+}
+
+function setMode(m) {
+  mode = m;
+  if (m !== 'place')    { activeShape = null; ['rect','circle','oval','hexagon','triangle'].forEach(s => document.getElementById('btn-'+s).classList.remove('active')); }
+  if (m !== 'connect' && m !== 'line') connectFrom = null;
+  if (m !== 'subtract') subtractFrom = null;
+  if (m !== 'resize')   { resizingId = null; resizingHandle = null; canvas.style.cursor = ''; }
+  if (m !== 'rotate')   { rotatingId = null; }
+
+  canvas.className = (m==='place'||m==='subtract') ? 'mode-place' : m==='connect' ? 'mode-connect' : m==='delete' ? 'mode-delete' : m==='resize' ? 'mode-resize' : '';
+
+  const LABELS = { select:'☛ Selección / Mover', place:'✚ Colocar figura', connect:'⊕ Fusionar figuras', line:'╌ Conectar con línea', delete:'✕ Borrar figura', subtract:'⊖ Restar figuras', resize:'⤡ Cambiar tamaño', rotate:'↻ Girar figura' };
+  const badge = document.getElementById('modeBadge');
+  badge.textContent = LABELS[m] || '';
+  badge.className   = 'mode-badge mode-' + (m==='place' ? 'place' : m);
+
+  ['select','connect','line','delete','subtract','resize','rotate'].forEach(id => {
+    const el = document.getElementById('btn-mode-'+id);
+    if (el) el.classList.toggle('active', id === m);
+  });
+  redraw();
+}
+
+// ── DRAW ──────────────────────────────────────────────────────────────────────
+function redraw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // White canvas background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Dot grid
+  ctx.fillStyle = 'rgba(100,120,180,0.18)';
+  for (let x = 20; x < canvas.width; x += 20)
+    for (let y = 20; y < canvas.height; y += 20) {
+      ctx.beginPath();
+      ctx.arc(x, y, 1, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+  // iPhone 11 decorations
+  if (currentTab === 'mobile') {
+    // Status bar
+    ctx.fillStyle = 'rgba(0,0,0,0.06)';
+    ctx.fillRect(0, 0, canvas.width, 44);
+
+    // Notch (centrado)
+    ctx.fillStyle = '#e8eaf0';
+    const notchW = 130, notchH = 28, notchX = (canvas.width - notchW) / 2;
+    ctx.beginPath();
+    ctx.roundRect(notchX, 6, notchW, notchH, 14);
+    ctx.fill();
+
+    // Camera dot
+    ctx.fillStyle = '#b0b8cc';
+    ctx.beginPath();
+    ctx.arc(notchX + notchW - 22, 6 + notchH/2, 6, 0, Math.PI*2);
+    ctx.fill();
+
+    // Speaker slit
+    ctx.fillStyle = '#b0b8cc';
+    ctx.beginPath();
+    ctx.roundRect(notchX + 18, 6 + notchH/2 - 3, 60, 6, 3);
+    ctx.fill();
+
+    // Status bar icons (hora y batería como texto)
+    ctx.fillStyle = 'rgba(50,60,100,0.5)';
+    ctx.font = 'bold 11px Sora, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('9:41', 16, 22);
+    ctx.textAlign = 'right';
+    ctx.fillText('● ● ●  100%', canvas.width - 14, 22);
+
+    // Home indicator at bottom
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.beginPath();
+    ctx.roundRect(canvas.width/2 - 60, canvas.height - 10, 120, 5, 3);
+    ctx.fill();
+
+    // Thin border
+    ctx.strokeStyle = 'rgba(79,142,247,0.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, canvas.width-2, canvas.height-2);
+  }
+
+  // Connections
+  conns().forEach(c => drawConn(c));
+
+  // Shapes
+  els().forEach(el => drawEl(el));
+
+  // Resize handles overlay
+  if (mode === 'resize') {
+    els().forEach(el => drawResizeHandles(el));
+  }
+  // Rotate handles overlay
+  if (mode === 'rotate') {
+    els().forEach(el => drawRotateHandle(el));
+  }
+
+  // Highlight first connect target
+  if (connectFrom !== null) {
+    const el = els().find(e => e.id === connectFrom);
+    if (el) {
+      ctx.save();
+      ctx.strokeStyle = '#50d9a3';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#50d9a3';
+      ctx.shadowBlur  = 12;
+      ctx.strokeRect(el.x - el.w/2 - 7, el.y - el.h/2 - 7, el.w+14, el.h+14);
+      ctx.restore();
+    }
+  }
+  if (subtractFrom !== null) {
+    const el = els().find(e => e.id === subtractFrom);
+    if (el) {
+      ctx.save();
+      ctx.strokeStyle = '#f5a623';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = '#f5a623';
+      ctx.shadowBlur  = 12;
+      ctx.strokeRect(el.x - el.w/2 - 7, el.y - el.h/2 - 7, el.w+14, el.h+14);
+      ctx.restore();
+    }
+  }
+}
+
+function drawEl(el) {
+  ctx.save();
+  ctx.globalAlpha = (el.opacity != null) ? el.opacity : 1;
+
+  // Apply rotation around centre
+  if (el.angle) {
+    ctx.translate(el.x, el.y);
+    ctx.rotate(el.angle);
+    ctx.translate(-el.x, -el.y);
+  }
+
+  const x = el.x, y = el.y, w = el.w, h = el.h;
+  const color = el.color || '#4da6ff';
+
+  ctx.fillStyle   = color;
+  ctx.strokeStyle = 'transparent';
+  ctx.lineWidth   = 0;
+
+  ctx.beginPath();
+  switch (el.type) {
+    case 'rect':
+      roundRect(x - w/2, y - h/2, w, h, 6);
+      break;
+    case 'circle':
+      ctx.arc(x, y, Math.min(w, h)/2, 0, Math.PI*2);
+      break;
+    case 'oval':
+      ctx.ellipse(x, y, w/2, h/2, 0, 0, Math.PI*2);
+      break;
+    case 'hexagon': {
+      const r = Math.min(w, h)/2;
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI/3)*i - Math.PI/6;
+        i===0 ? ctx.moveTo(x + r*Math.cos(a), y + r*Math.sin(a))
+              : ctx.lineTo(x + r*Math.cos(a), y + r*Math.sin(a));
+      }
+      ctx.closePath();
+      break;
+    }
+    case 'triangle':
+      ctx.moveTo(x,       y - h/2);
+      ctx.lineTo(x + w/2, y + h/2);
+      ctx.lineTo(x - w/2, y + h/2);
+      ctx.closePath();
+      break;
+  }
+  ctx.fill();
+
+  // Label
+  if (el.label) {
+    ctx.globalAlpha = 1;
+    ctx.fillStyle    = contrastColor(color);
+    ctx.font         = 'bold 13px "Sora", sans-serif';
+    ctx.textAlign    = 'center';
+    ctx.textBaseline = 'middle';
+    wrapText(el.label, x, y, w - 12, 16);
+  }
+
+  ctx.restore();
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapText(text, cx, cy, maxW, lineH) {
+  const words = text.split(' ');
+  let lines = [], line = '';
+  words.forEach(word => {
+    const test = line ? line + ' ' + word : word;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = word; }
+    else line = test;
+  });
+  lines.push(line);
+  const startY = cy - (lines.length - 1) * lineH / 2;
+  lines.forEach((l, i) => ctx.fillText(l, cx, startY + i * lineH));
+}
+
+function contrastColor(hex) {
+  if (!hex || hex.length < 7) return '#000000';
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return (r*0.299 + g*0.587 + b*0.114) > 145 ? '#1a1a2e' : '#ffffff';
+}
+
+// ── RESIZE HANDLES ────────────────────────────────────────────────────────────
+const HANDLE_R = 6; // radius of handle circles
+
+function getHandles(el) {
+  const l = el.x - el.w/2, r = el.x + el.w/2;
+  const t = el.y - el.h/2, b = el.y + el.h/2;
+  const mx = el.x, my = el.y;
+  return [
+    { id:'tl', x:l,  y:t,  cx:-1, cy:-1 },
+    { id:'tc', x:mx, y:t,  cx: 0, cy:-1 },
+    { id:'tr', x:r,  y:t,  cx: 1, cy:-1 },
+    { id:'ml', x:l,  y:my, cx:-1, cy: 0 },
+    { id:'mr', x:r,  y:my, cx: 1, cy: 0 },
+    { id:'bl', x:l,  y:b,  cx:-1, cy: 1 },
+    { id:'bc', x:mx, y:b,  cx: 0, cy: 1 },
+    { id:'br', x:r,  y:b,  cx: 1, cy: 1 },
+  ];
+}
+
+function drawResizeHandles(el) {
+  const handles = getHandles(el);
+  // Bounding box highlight
+  ctx.save();
+  ctx.strokeStyle = '#c084fc';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5,3]);
+  ctx.strokeRect(el.x - el.w/2, el.y - el.h/2, el.w, el.h);
+  ctx.setLineDash([]);
+  // Handles
+  handles.forEach(h => {
+    ctx.beginPath();
+    ctx.arc(h.x, h.y, HANDLE_R, 0, Math.PI*2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#c084fc';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function hitHandle(el, x, y) {
+  for (const h of getHandles(el)) {
+    const dx = x - h.x, dy = y - h.y;
+    if (Math.sqrt(dx*dx + dy*dy) <= HANDLE_R + 3) return h;
+  }
+  return null;
+}
+
+function resizeCursor(h) {
+  if (!h) return 'default';
+  const map = { tl:'nw-resize', tc:'n-resize', tr:'ne-resize', ml:'w-resize',
+                mr:'e-resize',  bl:'sw-resize', bc:'s-resize', br:'se-resize' };
+  return map[h.id] || 'default';
+}
+
+// ── ROTATE HANDLE ─────────────────────────────────────────────────────────────
+const ROTATE_OFFSET = 34; // px above shape top
+
+function getRotateHandlePos(el) {
+  // Always above the top-centre, accounting for current rotation
+  const ang = el.angle || 0;
+  const rx = 0, ry = -(el.h/2 + ROTATE_OFFSET);
+  return {
+    x: el.x + rx*Math.cos(ang) - ry*Math.sin(ang),
+    y: el.y + rx*Math.sin(ang) + ry*Math.cos(ang),
+  };
+}
+
+function drawRotateHandle(el) {
+  const hp = getRotateHandlePos(el);
+  ctx.save();
+  // dashed bounding box (rotated)
+  ctx.translate(el.x, el.y);
+  ctx.rotate(el.angle || 0);
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5,3]);
+  ctx.strokeRect(-el.w/2, -el.h/2, el.w, el.h);
+  // line to handle
+  ctx.setLineDash([3,3]);
+  ctx.beginPath();
+  ctx.moveTo(0, -el.h/2);
+  ctx.lineTo(0, -(el.h/2 + ROTATE_OFFSET));
+  ctx.stroke();
+  ctx.restore();
+  // handle circle
+  ctx.save();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(hp.x, hp.y, 8, 0, Math.PI*2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // arrow icon inside
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(hp.x, hp.y, 4, 0.3, Math.PI*1.7);
+  ctx.stroke();
+  ctx.beginPath();
+  const ax = hp.x + 4*Math.cos(Math.PI*1.7), ay = hp.y + 4*Math.sin(Math.PI*1.7);
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(ax+3, ay-3);
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(ax+3, ay+1);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function hitRotateHandle(el, x, y) {
+  const hp = getRotateHandlePos(el);
+  const dx = x - hp.x, dy = y - hp.y;
+  return Math.sqrt(dx*dx + dy*dy) <= 11;
+}
+
+function drawConn(conn) {
+  const from = els().find(e => e.id === conn.from);
+  const to   = els().find(e => e.id === conn.to);
+  if (!from || !to) return;
+  const x1=from.x, y1=from.y, x2=to.x, y2=to.y;
+  ctx.save();
+  ctx.strokeStyle = '#3a7bd5';
+  ctx.lineWidth   = 2.5;
+  switch (conn.style) {
+    case 'dashed': ctx.setLineDash([10,5]); break;
+    case 'dotted': ctx.setLineDash([3,5]);  break;
+    case 'double': ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(58,123,213,0.3)'; break;
+    default: ctx.setLineDash([]);
+  }
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  if (conn.style === 'double') {
+    ctx.lineWidth=2; ctx.strokeStyle='#3a7bd5'; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  if (conn.style === 'arrow') {
+    ctx.setLineDash([]);
+    const angle = Math.atan2(y2-y1, x2-x1);
+    ctx.fillStyle = '#3a7bd5';
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2-14*Math.cos(angle-0.4), y2-14*Math.sin(angle-0.4));
+    ctx.lineTo(x2-14*Math.cos(angle+0.4), y2-14*Math.sin(angle+0.4));
+    ctx.closePath(); ctx.fill();
+  }
+  if (conn.label) {
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    const mx=(x1+x2)/2, my=(y1+y2)/2;
+    ctx.font='11px Sora,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    const tw=ctx.measureText(conn.label).width;
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.fillRect(mx-tw/2-4, my-9, tw+8, 16);
+    ctx.fillStyle='#3a7bd5';
+    ctx.fillText(conn.label, mx, my);
+  }
+  ctx.restore();
+}
+
+// ── HIT TEST ──────────────────────────────────────────────────────────────────
+function hitTest(x, y) {
+  const list = els();
+  for (let i = list.length-1; i >= 0; i--) {
+    const el = list[i];
+    if (x >= el.x-el.w/2 && x <= el.x+el.w/2 && y >= el.y-el.h/2 && y <= el.y+el.h/2)
+      return el;
+  }
+  return null;
+}
+function canvasXY(e) {
+  const r = canvas.getBoundingClientRect();
+  // getBoundingClientRect reflects CSS scaling, so divide by current scale
+  const scaleX = canvas.width  / r.width;
+  const scaleY = canvas.height / r.height;
+  return { x: (e.clientX - r.left) * scaleX, y: (e.clientY - r.top) * scaleY };
+}
+
+// ── MOUSE ─────────────────────────────────────────────────────────────────────
+canvas.addEventListener('mousedown', e => {
+  const {x,y} = canvasXY(e);
+
+  if (mode==='place' && activeShape) {
+    pendingX=x; pendingY=y;
+    openPlaceModal();
+    return;
+  }
+  if (mode==='delete') {
+    const hit=hitTest(x,y);
+    if (hit) {
+      tabState[currentTab].elements    = els().filter(el=>el.id!==hit.id);
+      tabState[currentTab].connections = conns().filter(c=>c.from!==hit.id&&c.to!==hit.id);
+      redraw();
+    }
+    return;
+  }
+  if (mode==='connect') {
+    const hit=hitTest(x,y);
+    if (!hit) return;
+    if (connectFrom===null) { connectFrom=hit.id; redraw(); }
+    else if (connectFrom!==hit.id) {
+      doMerge(connectFrom, hit.id);
+      connectFrom=null;
+    }
+    return;
+  }
+  if (mode==='line') {
+    const hit=hitTest(x,y);
+    if (!hit) return;
+    if (connectFrom===null) { connectFrom=hit.id; redraw(); }
+    else if (connectFrom!==hit.id) {
+      pendingConnFrom=connectFrom; pendingConnTo=hit.id;
+      connectFrom=null;
+      openConnectModal();
+    }
+    return;
+  }
+  if (mode==='resize') {
+    for (let i = els().length-1; i >= 0; i--) {
+      const el = els()[i];
+      const h = hitHandle(el, x, y);
+      if (h) {
+        resizingId=el.id; resizingHandle=h;
+        resizeStartX=x; resizeStartY=y;
+        resizeOrigX=el.x; resizeOrigY=el.y;
+        resizeOrigW=el.w; resizeOrigH=el.h;
+        return;
+      }
+    }
+    const hit=hitTest(x,y);
+    if (hit) { dragging=hit.id; dragOffX=x-hit.x; dragOffY=y-hit.y; }
+    return;
+  }
+  if (mode==='rotate') {
+    for (let i = els().length-1; i >= 0; i--) {
+      const el = els()[i];
+      if (hitRotateHandle(el, x, y)) {
+        rotatingId=el.id;
+        rotateCX=el.x; rotateCY=el.y;
+        rotateStartAngle=Math.atan2(y-el.y, x-el.x);
+        rotateOrigAngle=el.angle||0;
+        canvas.style.cursor='grabbing';
+        return;
+      }
+    }
+    const hit=hitTest(x,y);
+    if (hit) { dragging=hit.id; dragOffX=x-hit.x; dragOffY=y-hit.y; }
+    return;
+  }
+  if (mode==='subtract') {
+    const hit=hitTest(x,y);
+    if (!hit) return;
+    if (subtractFrom===null) { subtractFrom=hit.id; redraw(); }
+    else if (subtractFrom!==hit.id) { doSubtract(subtractFrom, hit.id); subtractFrom=null; }
+    return;
+  }
+  // select/drag
+  const hit=hitTest(x,y);
+  if (hit) { dragging=hit.id; dragOffX=x-hit.x; dragOffY=y-hit.y; }
+});
+
+canvas.addEventListener('mousemove', e => {
+  const {x,y} = canvasXY(e);
+
+  // Rotate dragging
+  if (rotatingId !== null) {
+    const el = els().find(e => e.id === rotatingId);
+    if (el) {
+      const currentAngle = Math.atan2(y - rotateCY, x - rotateCX);
+      el.angle = rotateOrigAngle + (currentAngle - rotateStartAngle);
+      redraw();
+    }
+    return;
+  }
+
+  // Resize dragging
+  if (resizingId !== null && resizingHandle) {
+    const el = els().find(e => e.id === resizingId);
+    if (el) {
+      const dx = x - resizeStartX, dy = y - resizeStartY;
+      const h = resizingHandle;
+      let newX = resizeOrigX, newY = resizeOrigY;
+      let newW = resizeOrigW, newH = resizeOrigH;
+
+      if (h.cx === 1)  { newW = Math.max(20, resizeOrigW + dx); }
+      if (h.cx === -1) { newW = Math.max(20, resizeOrigW - dx); newX = resizeOrigX + (resizeOrigW - newW)/2; }
+      if (h.cy === 1)  { newH = Math.max(20, resizeOrigH + dy); }
+      if (h.cy === -1) { newH = Math.max(20, resizeOrigH - dy); newY = resizeOrigY + (resizeOrigH - newH)/2; }
+
+      el.x = newX; el.y = newY; el.w = newW; el.h = newH;
+      redraw();
+    }
+    return;
+  }
+
+  // Normal drag (move)
+  if (dragging) {
+    const el = els().find(e => e.id === dragging);
+    if (el) { el.x = x - dragOffX; el.y = y - dragOffY; redraw(); }
+    return;
+  }
+
+  // Cursor hint in rotate mode
+  if (mode === 'rotate') {
+    let cur = 'default';
+    for (let i = els().length-1; i >= 0; i--) {
+      if (hitRotateHandle(els()[i], x, y)) { cur = 'grab'; break; }
+    }
+    if (cur === 'default' && hitTest(x, y)) cur = 'move';
+    canvas.style.cursor = cur;
+  }
+
+  // Cursor hint in resize mode
+  if (mode === 'resize') {
+    let cur = 'default';
+    for (let i = els().length-1; i >= 0; i--) {
+      const h = hitHandle(els()[i], x, y);
+      if (h) { cur = resizeCursor(h); break; }
+    }
+    if (cur === 'default' && hitTest(x, y)) cur = 'move';
+    canvas.style.cursor = cur;
+  }
+});
+canvas.addEventListener('mouseup', ()=>{ dragging=null; resizingId=null; resizingHandle=null; rotatingId=null; canvas.style.cursor=''; });
+
+canvas.addEventListener('dblclick', e => {
+  const {x,y}=canvasXY(e);
+  const hit=hitTest(x,y);
+  if (hit) { editingId=hit.id; openEditModal(hit); }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') { setMode('select'); }
+});
+
+// ── PLACE MODAL ───────────────────────────────────────────────────────────────
+function openPlaceModal() {
+  const d = SHAPE_DEFAULTS[activeShape];
+  document.getElementById('placeTitle').textContent = 'Nueva figura: '+SHAPE_NAMES[activeShape];
+  document.getElementById('placeForm').innerHTML = `
+    <div class="form-group">
+      <label>Etiqueta (opcional)</label>
+      <input type="text" id="pm_label" placeholder="Ej: Botón, Header, Card..." autofocus>
+    </div>
+    <div style="display:flex;gap:10px">
+      <div class="form-group" style="flex:1"><label>Ancho px</label>
+        <input type="number" id="pm_w" value="${d.w}" min="20" max="1200"></div>
+      <div class="form-group" style="flex:1"><label>Alto px</label>
+        <input type="number" id="pm_h" value="${d.h}" min="20" max="1200"></div>
+    </div>
+    <div class="form-group"><label>Color</label>
+      <input type="color" id="pm_color" value="${activeColor}"></div>
+    <div class="form-group"><label>Opacidad</label>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" id="pm_op" min="10" max="100" value="${Math.round(activeOpacity*100)}"
+          oninput="document.getElementById('pm_opv').textContent=this.value+'%'" style="flex:1">
+        <span id="pm_opv" style="font-size:12px;color:var(--accent);width:36px">${Math.round(activeOpacity*100)}%</span>
+      </div></div>`;
+  document.getElementById('placeModal').classList.add('open');
+  setTimeout(()=>{ const i=document.getElementById('pm_label'); if(i) i.focus(); },40);
+}
+function closePlaceModal() { document.getElementById('placeModal').classList.remove('open'); }
+function confirmPlace() {
+  const label   = document.getElementById('pm_label').value.trim();
+  const w       = parseInt(document.getElementById('pm_w').value)||120;
+  const h       = parseInt(document.getElementById('pm_h').value)||80;
+  const color   = document.getElementById('pm_color').value;
+  const opacity = parseInt(document.getElementById('pm_op').value)/100;
+  tabState[currentTab].elements.push({ id:idCounter++, type:activeShape, label, x:pendingX, y:pendingY, w, h, color, opacity });
+  closePlaceModal();
+  redraw();
+}
+
+// ── EDIT MODAL ────────────────────────────────────────────────────────────────
+function openEditModal(el) {
+  document.getElementById('editForm').innerHTML = `
+    <div class="form-group"><label>Etiqueta</label>
+      <input type="text" id="em_label" value="${el.label||''}"></div>
+    <div style="display:flex;gap:10px">
+      <div class="form-group" style="flex:1"><label>Ancho px</label>
+        <input type="number" id="em_w" value="${el.w}" min="20"></div>
+      <div class="form-group" style="flex:1"><label>Alto px</label>
+        <input type="number" id="em_h" value="${el.h}" min="20"></div>
+    </div>
+    <div class="form-group"><label>Color</label>
+      <input type="color" id="em_color" value="${el.color||'#4da6ff'}"></div>
+    <div class="form-group"><label>Opacidad</label>
+      <div style="display:flex;align-items:center;gap:8px">
+        <input type="range" id="em_op" min="10" max="100" value="${Math.round((el.opacity||1)*100)}"
+          oninput="document.getElementById('em_opv').textContent=this.value+'%'" style="flex:1">
+        <span id="em_opv" style="font-size:12px;color:var(--accent);width:36px">${Math.round((el.opacity||1)*100)}%</span>
+      </div></div>`;
+  document.getElementById('editModal').classList.add('open');
+}
+function confirmEdit() {
+  const el=els().find(e=>e.id===editingId);
+  if(!el) return;
+  el.label   = document.getElementById('em_label').value.trim();
+  el.w       = parseInt(document.getElementById('em_w').value)||el.w;
+  el.h       = parseInt(document.getElementById('em_h').value)||el.h;
+  el.color   = document.getElementById('em_color').value;
+  el.opacity = parseInt(document.getElementById('em_op').value)/100;
+  closeEditModal(); redraw();
+}
+function deleteShape() {
+  tabState[currentTab].elements    = els().filter(e=>e.id!==editingId);
+  tabState[currentTab].connections = conns().filter(c=>c.from!==editingId&&c.to!==editingId);
+  closeEditModal(); redraw();
+}
+function closeEditModal() { document.getElementById('editModal').classList.remove('open'); editingId=null; }
+
+// ── CONNECT MODAL ─────────────────────────────────────────────────────────────
+function openConnectModal() { document.getElementById('connectModal').classList.add('open'); }
+function closeConnectModal() { document.getElementById('connectModal').classList.remove('open'); pendingConnFrom=pendingConnTo=null; }
+function confirmConnect() {
+  tabState[currentTab].connections.push({
+    id:idCounter++, from:pendingConnFrom, to:pendingConnTo,
+    style:document.getElementById('connStyle').value,
+    label:document.getElementById('connLabel').value.trim(),
+  });
+  closeConnectModal(); redraw();
+}
+
+// ── MERGE (UNION) ─────────────────────────────────────────────────────────────
+function doMerge(idA, idB) {
+  const a=els().find(e=>e.id===idA), b=els().find(e=>e.id===idB);
+  if(!a||!b) return;
+
+  // Bounding box that contains both shapes
+  const ax1=a.x-a.w/2, ay1=a.y-a.h/2, ax2=a.x+a.w/2, ay2=a.y+a.h/2;
+  const bx1=b.x-b.w/2, by1=b.y-b.h/2, bx2=b.x+b.w/2, by2=b.y+b.h/2;
+  const mx1=Math.min(ax1,bx1)-2, my1=Math.min(ay1,by1)-2;
+  const mx2=Math.max(ax2,bx2)+2, my2=Math.max(ay2,by2)+2;
+  const mw=mx2-mx1, mh=my2-my1;
+  const cx=(mx1+mx2)/2, cy=(my1+my2)/2;
+
+  // Store both shapes relative to merged centre so it can move
+  tabState[currentTab].elements = els().filter(e=>e.id!==idA&&e.id!==idB);
+  tabState[currentTab].elements.push({
+    id:idCounter++, type:'merged',
+    label:(a.label||'')+(b.label?' + '+b.label:''),
+    x:cx, y:cy, w:mw, h:mh,
+    color: a.color, opacity: a.opacity,
+    parts: [
+      { type:a.type, dx:a.x-cx, dy:a.y-cy, w:a.w, h:a.h, color:a.color, opacity:a.opacity, angle:a.angle||0 },
+      { type:b.type, dx:b.x-cx, dy:b.y-cy, w:b.w, h:b.h, color:b.color, opacity:b.opacity, angle:b.angle||0 },
+    ],
+  });
+  redraw();
+}
+
+// Override drawEl for merged type
+const _drawElOrig2 = drawEl;
+drawEl = function(el) {
+  if (el.type!=='merged' || !el.parts) { _drawElOrig2(el); return; }
+  ctx.save();
+  if (el.angle) { ctx.translate(el.x,el.y); ctx.rotate(el.angle); ctx.translate(-el.x,-el.y); }
+  el.parts.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = (p.opacity!=null ? p.opacity : 1);
+    ctx.fillStyle = p.color || '#4da6ff';
+    traceShape(ctx, p.type, el.x+p.dx, el.y+p.dy, p.w, p.h, p.angle||0);
+    ctx.fill();
+    ctx.restore();
+  });
+  if (el.label) {
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#1a1a2e';
+    ctx.font='bold 13px Sora,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(el.label, el.x, el.y);
+  }
+  ctx.restore();
+};
+
+// ── SUBTRACT ─────────────────────────────────────────────────────────────────
+function doSubtract(idA, idB) {
+  const a=els().find(e=>e.id===idA), b=els().find(e=>e.id===idB);
+  if(!a||!b) return;
+  const ix1=Math.max(a.x-a.w/2, b.x-b.w/2), ix2=Math.min(a.x+a.w/2, b.x+b.w/2);
+  const iy1=Math.max(a.y-a.h/2, b.y-b.h/2), iy2=Math.min(a.y+a.h/2, b.y+b.h/2);
+  if(ix2<=ix1||iy2<=iy1) { alert('Las figuras no se superponen.'); return; }
+
+  // Store B's position RELATIVE to A's centre, so it moves with A
+  tabState[currentTab].elements = els().filter(e=>e.id!==idA&&e.id!==idB);
+  tabState[currentTab].elements.push({
+    id:idCounter++, type:'subtracted',
+    label:(a.label||'')+(b.label?'−'+b.label:''),
+    // base shape (A)
+    x:a.x, y:a.y, w:a.w, h:a.h,
+    color:a.color, opacity:a.opacity,
+    baseType: a.type,
+    // punch shape (B) stored relative to A
+    punch: {
+      type: b.type,
+      dx: b.x - a.x,   // offset from A centre
+      dy: b.y - a.y,
+      w: b.w, h: b.h,
+      angle: b.angle || 0,
+    },
+  });
+  redraw();
+}
+
+// Helper: trace a shape path on a given context at position (cx,cy)
+function traceShape(c, type, cx, cy, w, h, angle) {
+  c.save();
+  if (angle) { c.translate(cx,cy); c.rotate(angle); c.translate(-cx,-cy); }
+  c.beginPath();
+  switch(type) {
+    case 'rect':
+      c.roundRect(cx-w/2, cy-h/2, w, h, 6);
+      break;
+    case 'circle':
+      c.arc(cx, cy, Math.min(w,h)/2, 0, Math.PI*2);
+      break;
+    case 'oval':
+      c.ellipse(cx, cy, w/2, h/2, 0, 0, Math.PI*2);
+      break;
+    case 'hexagon': {
+      const r=Math.min(w,h)/2;
+      for(let i=0;i<6;i++){
+        const a=(Math.PI/3)*i-Math.PI/6;
+        i===0?c.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):c.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));
+      }
+      c.closePath(); break;
+    }
+    case 'triangle':
+      c.moveTo(cx, cy-h/2);
+      c.lineTo(cx+w/2, cy+h/2);
+      c.lineTo(cx-w/2, cy+h/2);
+      c.closePath(); break;
+    default:
+      c.rect(cx-w/2, cy-h/2, w, h);
+  }
+  c.restore();
+}
+
+// Override drawEl for subtracted type — renders live from stored data so moving works
+const _drawElOrig = drawEl;
+drawEl = function(el) {
+  if (el.type!=='subtracted' || !el.punch) { _drawElOrig(el); return; }
+
+  const p = el.punch;
+  const punchX = el.x + p.dx;
+  const punchY = el.y + p.dy;
+
+  // Offscreen canvas sized to the base shape bounding box + some padding
+  const pad = Math.max(p.w, p.h);
+  const ofW = el.w + pad*2, ofH = el.h + pad*2;
+  const ofc = document.createElement('canvas');
+  ofc.width = ofW; ofc.height = ofH;
+  const oc = ofc.getContext('2d');
+
+  // Local coords: base shape centred in the offscreen canvas
+  const localX = ofW/2, localY = ofH/2;
+  const localPX = localX + p.dx, localPY = localY + p.dy;
+
+  // Draw base shape (A)
+  oc.globalAlpha = el.opacity||1;
+  oc.fillStyle = el.color||'#4da6ff';
+  traceShape(oc, el.baseType||'rect', localX, localY, el.w, el.h, el.angle||0);
+  oc.fill();
+
+  // Punch out (B) with destination-out
+  oc.globalCompositeOperation = 'destination-out';
+  oc.globalAlpha = 1;
+  oc.fillStyle = 'rgba(0,0,0,1)';
+  traceShape(oc, p.type, localPX, localPY, p.w, p.h, p.angle||0);
+  oc.fill();
+
+  // Draw onto main canvas aligned to el.x/y
+  ctx.save();
+  if (el.angle) { ctx.translate(el.x,el.y); ctx.rotate(el.angle); ctx.translate(-el.x,-el.y); }
+  ctx.drawImage(ofc, el.x - localX, el.y - localY);
+  // No outline for subtracted shapes either
+  // Label
+  if (el.label) {
+    ctx.globalAlpha=1;
+    ctx.fillStyle=contrastColor(el.color||'#4da6ff');
+    ctx.font='bold 13px Sora,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(el.label, el.x, el.y);
+  }
+  ctx.restore();
+};
+
+// ── EXPORT / CLEAR ────────────────────────────────────────────────────────────
+function exportPNG() {
+  const link=document.createElement('a');
+  link.download=`ui_${currentTab}.png`;
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+}
+function clearAll() {
+  if(confirm(`¿Limpiar el tapiz de ${currentTab==='desktop'?'ordenador':'teléfono'}?`)) {
+    tabState[currentTab].elements=[]; tabState[currentTab].connections=[];
+    setMode('select'); redraw();
+  }
+}
+
+// Backdrop close
+['placeModal','editModal','connectModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => {
+    if (e.target===document.getElementById(id)) {
+      if(id==='placeModal') closePlaceModal();
+      else if(id==='editModal') closeEditModal();
+      else closeConnectModal();
+    }
+  });
+});
+
+// Enter to confirm modals
+document.addEventListener('keydown', e => {
+  if (e.key!=='Enter') return;
+  if(document.getElementById('placeModal').classList.contains('open'))   confirmPlace();
+  else if(document.getElementById('editModal').classList.contains('open'))   confirmEdit();
+  else if(document.getElementById('connectModal').classList.contains('open')) confirmConnect();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+fitCanvas();
+redraw();
+window.addEventListener('resize', () => { fitCanvas(); redraw(); });
+</script>
+</body>
+</html>
